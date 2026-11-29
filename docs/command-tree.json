@@ -869,6 +869,78 @@
       ]
     },
     {
+      "path": "tracebloc mcp",
+      "hidden": true,
+      "flags": [
+        {
+          "name": "--help",
+          "short": "-h"
+        },
+        {
+          "name": "--plain"
+        },
+        {
+          "name": "--verbose"
+        }
+      ]
+    },
+    {
+      "path": "tracebloc mcp install",
+      "hidden": true,
+      "flags": [
+        {
+          "name": "--client"
+        },
+        {
+          "name": "--codex-home"
+        },
+        {
+          "name": "--env"
+        },
+        {
+          "name": "--folder"
+        },
+        {
+          "name": "--help",
+          "short": "-h"
+        },
+        {
+          "name": "--plain"
+        },
+        {
+          "name": "--verbose"
+        }
+      ]
+    },
+    {
+      "path": "tracebloc mcp platform",
+      "hidden": true,
+      "flags": [
+        {
+          "name": "--env"
+        },
+        {
+          "name": "--folder"
+        },
+        {
+          "name": "--help",
+          "short": "-h"
+        },
+        {
+          "name": "--plain"
+        },
+        {
+          "name": "--read-only"
+        },
+        {
+          "name": "--toolsets"
+        },
+        {
+          "name": "--verbose"
+        }
+      ]
+    },
+    {
       "path": "tracebloc node",
       "hidden": true,
       "flags": [
