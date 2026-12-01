@@ -1119,6 +1119,9 @@
       "hidden": true,
       "flags": [
         {
+          "name": "--after-install"
+        },
+        {
           "name": "--gpu-test"
         },
         {
@@ -1139,6 +1142,9 @@
         },
         {
           "name": "--verbose"
+        },
+        {
+          "name": "--wait"
         }
       ]
     },
