@@ -14,7 +14,7 @@ The map tracks `develop`. Everything drawn solid is shipped there — including 
 flowchart TD
   H0["tracebloc / tb — home screen"]
 
-  H0 --> ACCT["Account (needs sign-in)"]
+  H0 --> ACCT["Account (needs login)"]
   H0 --> ENVC["Your secure environment &amp; data (needs a reachable client)"]
   H0 --> OFF(["delete — offboard this machine"])
 
@@ -47,12 +47,12 @@ flowchart TD
 
 ## 2. The two gate chains — the key structural fact
 
-Commands split into **two independent families** that authenticate differently. Account commands need you signed in (a user token). Data / environment commands are **auth-free w.r.t. your login** — they reach the cluster via kubeconfig RBAC and mint an in-cluster token. Only `client create` and `delete` cross both.
+Commands split into **two independent families** that authenticate differently. Account commands need you logged in (a user token). Data / environment commands are **auth-free w.r.t. your login** — they reach the cluster via kubeconfig RBAC and mint an in-cluster token. Only `client create` and `delete` cross both.
 
 ```mermaid
 flowchart TD
   subgraph A["Chain A — Account (your user token)"]
-    a0["login · logout · auth status · client * · delete"] --> a1{"signed in?"}
+    a0["login · logout · auth status · client * · delete"] --> a1{"logged in?"}
     a1 -->|no| aL(["exit 1 → run: login"]):::fail
     a1 -->|yes| a2{"token valid? (WhoAmI)"}
     a2 -->|"401 / 403"| aL
@@ -60,7 +60,7 @@ flowchart TD
     a2 -->|ok| aOK(["proceed"]):::ok
   end
 
-  subgraph B["Chain B — Data &amp; environment (kubeconfig + in-cluster token; NO sign-in)"]
+  subgraph B["Chain B — Data &amp; environment (kubeconfig + in-cluster token; NO login)"]
     b0["data ingest / list / delete · cluster info · resources"] --> b1{"kubeconfig reachable?"}
     b1 -->|no| bK(["exit 3 → fix kubeconfig · doctor"]):::fail
     b1 -->|yes| b2{"client / release found?"}
@@ -166,7 +166,7 @@ flowchart TD
 | code | meaning |
 |---|---|
 | 0 | success (incl. dry-run, --detach, "nothing to change", declined-safely) |
-| 1 | generic / account-auth (not signed in, token rejected, upgrade required) |
+| 1 | generic / account-auth (not logged in, token rejected, upgrade required) |
 | 2 | bad input / schema violation / doesn't fit |
 | 3 | kubeconfig unreachable, or a local file/parse error |
 | 4 | cluster reached but no tracebloc client / storage |
@@ -180,7 +180,7 @@ flowchart TD
 
 ## Cross-links — where a dead-end points
 
-- **not signed in / token 401·403** → `login`
+- **not logged in / token 401·403** → `login`
 - **426 upgrade-required** → upgrade the CLI
 - **kubeconfig (exit 3)** → fix `--kubeconfig`/`--context`, then `doctor`
 - **no client / environment (exit 4)** → the error now says what IS on the reached cluster before advising (cli#515): one client on a local cluster → `client create` repoints this machine (it adopts, no new credential); a client on a remote/shared cluster → `--namespace <ns>` only; nothing there → run the installer. Triage with `doctor`
@@ -196,4 +196,4 @@ flowchart TD
 2. **`cluster info`'s home is open** — the `doctor` promotion shipped (top-level `doctor`, with `cluster doctor` kept as a hidden alias); whether `cluster info` stays under `cluster` or is also promoted is undecided.
 3. Terminology in the live copy (client / cluster / `<table>`) is pre-cleanup; the map uses the agreed target words (secure environment, etc.). The rename wave aligns the code later.
 
-Resolved since the first cut of this map: the status-aware home screen shipped (greeting + sign-in + environment state on bare `tracebloc`/`tb`), and `resources set` shipped.
+Resolved since the first cut of this map: the status-aware home screen shipped (greeting + login + environment state on bare `tracebloc`/`tb`), and `resources set` shipped.
