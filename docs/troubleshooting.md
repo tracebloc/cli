@@ -106,6 +106,7 @@ the older one from an administrator PowerShell (**Run as administrator**):
 ```powershell
 Get-Command tracebloc -All | Select-Object Source
 Remove-Item -LiteralPath 'C:\Program Files\tracebloc\bin\tracebloc.exe'
+Remove-Item -LiteralPath 'C:\Program Files\tracebloc\bin\tb.cmd' -ErrorAction SilentlyContinue
 ```
 
 ## Server / SSH sessions
