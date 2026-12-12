@@ -705,6 +705,9 @@
           "short": "-n"
         },
         {
+          "name": "--older-setup"
+        },
+        {
           "name": "--plain"
         },
         {
