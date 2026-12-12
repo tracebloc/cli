@@ -96,6 +96,18 @@ scope overrides it:
 [Environment]::GetEnvironmentVariable('Path','User') -split ';' | Select-String tracebloc
 ```
 
+If `tracebloc version` prints an older version than the one you just installed,
+an older `tracebloc.exe` comes first on `PATH`: Windows searches the **machine**
+`PATH` before your user `PATH`, and an older machine-wide setup put one in
+`C:\Program Files\tracebloc\bin`. The installer removes it when it can, and
+otherwise names it at the end of its output. Find which file runs, then remove
+the older one from an administrator PowerShell (**Run as administrator**):
+
+```powershell
+Get-Command tracebloc -All | Select-Object Source
+Remove-Item -LiteralPath 'C:\Program Files\tracebloc\bin\tracebloc.exe'
+```
+
 ## Server / SSH sessions
 
 Each SSH login is a *login* shell, so it reads `~/.profile` (or `~/.bash_profile`
