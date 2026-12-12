@@ -148,8 +148,8 @@ flowchart TD
   CONF -->|"declined / non-TTY, no --yes"| re0c(["exit 0 declined / exit 1 non-TTY"]):::fail
   CONF -->|yes| PIN{"chart version pinned?"}
   PIN -->|no| re1(["exit 1 — refuse unpinned upgrade"]):::fail
-  PIN -->|yes| UP["helm upgrade"]
-  UP -->|"flags / chosen amount"| APPLY(["applies to your next run — exit 0"]):::ok
+  PIN -->|yes| UP["helm upgrade<br/>(live line: elapsed time, what it waits on)"]
+  UP -->|"flags / chosen amount"| APPLY(["applies to your next run — exit 0<br/>dashboard link printed; opened in a browser<br/>on a terminal (not over SSH, not --no-browser)"]):::ok
   UP -->|max| AGAIN{"still fits beside what<br/>the upgrade started?"}
   AGAIN -->|"yes, or can't read (said)"| APPLY
   AGAIN -->|"a smaller one fits"| DOWN["helm upgrade once more,<br/>with the smaller ceiling"] --> APPLY

@@ -810,6 +810,9 @@
           "short": "-h"
         },
         {
+          "name": "--no-browser"
+        },
+        {
           "name": "--plain"
         },
         {
@@ -1105,6 +1108,9 @@
         {
           "name": "--namespace",
           "short": "-n"
+        },
+        {
+          "name": "--no-browser"
         },
         {
           "name": "--plain"
