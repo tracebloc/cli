@@ -537,6 +537,12 @@
           "short": "-h"
         },
         {
+          "name": "--holdout"
+        },
+        {
+          "name": "--holdout-seed"
+        },
+        {
           "name": "--holds"
         },
         {
