@@ -22,7 +22,6 @@
     },
     {
       "path": "tracebloc account",
-      "hidden": true,
       "flags": [
         {
           "name": "--help",
@@ -38,7 +37,6 @@
     },
     {
       "path": "tracebloc account current",
-      "hidden": true,
       "flags": [
         {
           "name": "--help",
@@ -57,7 +55,6 @@
     },
     {
       "path": "tracebloc account default",
-      "hidden": true,
       "flags": [
         {
           "name": "--help",
@@ -73,7 +70,6 @@
     },
     {
       "path": "tracebloc account list",
-      "hidden": true,
       "flags": [
         {
           "name": "--help",
@@ -92,7 +88,6 @@
     },
     {
       "path": "tracebloc account use",
-      "hidden": true,
       "flags": [
         {
           "name": "--help",
@@ -586,8 +581,7 @@
           "name": "--number-of-keypoints"
         },
         {
-          "name": "--offer-to",
-          "hidden": true
+          "name": "--offer-to"
         },
         {
           "name": "--output-json"
