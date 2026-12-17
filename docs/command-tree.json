@@ -1006,6 +1006,9 @@
       "path": "tracebloc outbound",
       "flags": [
         {
+          "name": "--all"
+        },
+        {
           "name": "--context"
         },
         {
