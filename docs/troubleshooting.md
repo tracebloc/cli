@@ -152,9 +152,8 @@ produces that code.
 ## Usage reporting
 
 The CLI records one outcome event per command so we can see failures like the
-ones on this page without waiting for someone to report them. It is on by
-default and it is a fixed, closed set of fields — there is no free-text field
-in the record at all:
+ones on this page without waiting for someone to report them. It is a fixed,
+closed set of fields — there is no free-text field in the record at all:
 
 | Field | Example | Where it comes from |
 |---|---|---|
@@ -170,7 +169,15 @@ or file contents, your username, your hostname, your kubeconfig, your tokens.
 Not "filtered out" — the record has nowhere to put them. Each run gets a fresh
 random id, so runs are not linked to each other or to you.
 
-Turn it off with either of:
+**Sent only if you said yes.** These events, and the installer's own record of
+each install run, which the CLI sends for it, leave your machine only when your
+tracebloc account answered yes to the usage-reporting question. With no, or no
+answer yet, nothing is sent, and the records waiting on your machine are
+deleted. The CLI reads your answer from your account at most once an hour, so a
+changed answer applies within the hour. `tracebloc auth status --plain` prints
+it as `usage_reporting=yes`, `no` or `unanswered`.
+
+Turn it off on this machine, whatever your answer, with either of:
 
 ```bash
 export TRACEBLOC_SKIP_TELEMETRY=1
