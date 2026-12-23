@@ -562,6 +562,9 @@
           "name": "--label-policy"
         },
         {
+          "name": "--language"
+        },
+        {
           "name": "--leave-out"
         },
         {
@@ -584,6 +587,9 @@
           "name": "--offer-to"
         },
         {
+          "name": "--ordinal"
+        },
+        {
           "name": "--output-json"
         },
         {
@@ -591,6 +597,9 @@
         },
         {
           "name": "--plain"
+        },
+        {
+          "name": "--positive-definition"
         },
         {
           "name": "--schema"
@@ -616,6 +625,12 @@
         },
         {
           "name": "--time-column"
+        },
+        {
+          "name": "--time-unit"
+        },
+        {
+          "name": "--unit"
         },
         {
           "name": "--unpaired"
