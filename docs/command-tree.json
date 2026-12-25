@@ -581,6 +581,9 @@
           "name": "--no-input"
         },
         {
+          "name": "--normalisation"
+        },
+        {
           "name": "--number-of-keypoints"
         },
         {
