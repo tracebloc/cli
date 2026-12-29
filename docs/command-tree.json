@@ -123,7 +123,8 @@
           "name": "--check"
         },
         {
-          "name": "--env"
+          "name": "--env",
+          "hidden": true
         },
         {
           "name": "--help",
@@ -818,7 +819,8 @@
       "path": "tracebloc login",
       "flags": [
         {
-          "name": "--env"
+          "name": "--env",
+          "hidden": true
         },
         {
           "name": "--force"
@@ -919,7 +921,8 @@
           "name": "--codex-home"
         },
         {
-          "name": "--env"
+          "name": "--env",
+          "hidden": true
         },
         {
           "name": "--folder"
@@ -941,7 +944,8 @@
       "hidden": true,
       "flags": [
         {
-          "name": "--env"
+          "name": "--env",
+          "hidden": true
         },
         {
           "name": "--folder"

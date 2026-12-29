@@ -66,6 +66,11 @@ Identical across every JSON-emitting command:
 }
 ```
 
+`error` is a sentence for a person and its wording can change, so branch on
+`exit_code`. When tracebloc or your secure environment answered and refused, the
+object also carries `http_status` (`403`, `500`, …); it is absent otherwise, and
+on `data ingest`. `--verbose` prints the raw answer to stderr.
+
 ## Stability promise
 
 - **Additive evolution only.** New fields may appear in any release;

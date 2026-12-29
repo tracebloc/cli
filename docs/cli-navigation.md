@@ -41,7 +41,7 @@ flowchart TD
   classDef hidden fill:#eee,stroke:#999,stroke-dasharray:3 3,color:#666;
 ```
 
-`tb` is a convenience alias for `tracebloc` (installer-placed symlink; identical behavior). Aliases kept one deprecation cycle: `data`↔`dataset`, `data ingest`↔`push`, `data delete`↔`rm`. Hidden nodes are fully functional but off the everyday surface (installer / back-compat).
+`tb` is a convenience alias for `tracebloc` (installer-placed: a symlink, or on Windows a `tb.exe` linked to `tracebloc.exe`; identical behavior). Aliases kept one deprecation cycle: `data`↔`dataset`, `data ingest`↔`push`, `data delete`↔`rm`. Hidden nodes are fully functional but off the everyday surface (installer / back-compat).
 
 ---
 
