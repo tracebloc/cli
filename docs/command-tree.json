@@ -935,6 +935,9 @@
           "name": "--plain"
         },
         {
+          "name": "--python"
+        },
+        {
           "name": "--verbose"
         }
       ]
@@ -956,6 +959,9 @@
         },
         {
           "name": "--plain"
+        },
+        {
+          "name": "--python"
         },
         {
           "name": "--read-only"
