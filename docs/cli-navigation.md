@@ -43,6 +43,7 @@ flowchart TD
 
   HOST --> up["upgrade — update the CLI and bring this machine's install up to date"]
   HOST --> prep["prepare-host &lt;username&gt; — an administrator readies a shared Linux machine, once"]
+  HOST --> ver["version"]
 
   classDef hidden fill:#eee,stroke:#999,stroke-dasharray:3 3,color:#666;
 ```
