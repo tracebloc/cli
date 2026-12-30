@@ -16,11 +16,13 @@ flowchart TD
 
   H0 --> ACCT["Account (needs login)"]
   H0 --> ENVC["Your secure environment &amp; data (needs a reachable client)"]
+  H0 --> HOST["This machine's install"]
   H0 --> OFF(["delete — offboard this machine"])
 
   ACCT --> login["login"]
   ACCT --> logout["logout"]
   ACCT --> authst["auth status"]
+  ACCT --> acc["account current / list / use / default — which account this CLI works in"]
   ACCT --> clis["client status"]
   ACCT --> clcreate["client create — point this machine at its client"]
   ACCT --> clremove["client remove &lt;environment-key&gt; — revoke a client not on this machine's cluster"]
@@ -34,9 +36,13 @@ flowchart TD
   ENVC --> dv["data validate (local only, no cluster)"]
   ENVC --> ci["cluster info"]
   ENVC --> doc["doctor (cluster doctor = hidden alias)"]
+  ENVC --> op["open — your dashboard in the browser"]
   ENVC --> ob["outbound [day] — the outbound record of what left"]
   ENVC --> res["resources (bare = show)"]
   ENVC --> resset["resources set"]
+
+  HOST --> up["upgrade — update the CLI and bring this machine's install up to date"]
+  HOST --> prep["prepare-host &lt;username&gt; — an administrator readies a shared Linux machine, once"]
 
   classDef hidden fill:#eee,stroke:#999,stroke-dasharray:3 3,color:#666;
 ```
@@ -94,7 +100,7 @@ flowchart TD
   LOCAL{"local checks — path exists · name valid · task supported ·<br/>flags relevant · layout walk · schema · content preflight"}
   LOCAL -->|"bad flag or spec value"| e2(["exit 2"]):::fail
   LOCAL -->|"dataset path, layout or file problem"| e3(["exit 3"]):::fail
-  LOCAL -->|ok| CONN["Connecting to your workspace… (Chain B: kubeconfig→3, no client/storage→4)"]
+  LOCAL -->|ok| CONN["connect to your secure environment (Chain B: kubeconfig→3, no client/storage→4)"]
 
   CONN --> DRY{"--dry-run?"}
   DRY -->|yes| e0dry(["exit 0 — checks out, nothing created"]):::ok
@@ -111,9 +117,9 @@ flowchart TD
   SUB --> OUT{"outcome"}
   OUT -->|"token 401/403"| e5(["exit 5"]):::fail
   OUT -->|"submit rejected 4xx/5xx"| e8(["exit 8"]):::fail
-  OUT -->|"Failed / Unknown / watch lost / completed-with-failures"| e9(["exit 9"]):::fail
+  OUT -->|"Failed / watch error / completed-with-failures"| e9(["exit 9"]):::fail
   OUT -->|"--detach / Ctrl-C mid-watch"| e0d(["exit 0 — detached (kubectl logs -f)"]):::ok
-  OUT -->|"not started in 5 min / still running after 1 h"| e11(["exit 11 — detached on its own (kubectl logs -f)"]):::fail
+  OUT -->|"not started in 5 min / still running after 1 h / lost track of the run"| e11(["exit 11 — detached on its own (kubectl logs -f)"]):::fail
   OUT -->|"Succeeded, clean"| e0s(["exit 0 — done"]):::ok
 
   classDef fail fill:#fdecec,stroke:#d9534f;
@@ -163,20 +169,7 @@ flowchart TD
 
 ## Exit codes
 
-| code | meaning |
-|---|---|
-| 0 | success (incl. dry-run, --detach, "nothing to change", declined-safely) |
-| 1 | generic / account-auth (not logged in, token rejected, upgrade required) |
-| 2 | bad input / schema violation / doesn't fit |
-| 3 | kubeconfig unreachable, or a local file/parse error |
-| 4 | cluster reached but no tracebloc client / storage |
-| 5 | in-cluster token could not be minted (RBAC) |
-| 6 | destination dataset already exists |
-| 7 | staging / teardown failed |
-| 8 | jobs-manager rejected the submit |
-| 9 | ingestion Job failed / partial-failure / watch error |
-| 11 | ingest detached on its own (not started in 5 min, or still running after 1 h) |
-| 130 | Ctrl-C |
+The table of every exit code, what it means and which commands produce it is in [Troubleshooting](troubleshooting.md#exit-codes).
 
 ## Cross-links — where a dead-end points
 
@@ -192,8 +185,7 @@ flowchart TD
 
 ## Known gaps / decisions (raise in review)
 
-1. **`delete` (offboard) exits 0 even on a *partial/degraded* teardown** — it warns but never returns non-zero, so a script can't detect an incomplete offboard. A dedicated non-zero "partial offboard" code would close this.
-2. **`cluster info`'s home is open** — the `doctor` promotion shipped (top-level `doctor`, with `cluster doctor` kept as a hidden alias); whether `cluster info` stays under `cluster` or is also promoted is undecided.
-3. Terminology in the live copy (client / cluster / `<table>`) is pre-cleanup; the map uses the agreed target words (secure environment, etc.). The rename wave aligns the code later.
+1. **`cluster info`'s home is open** — the `doctor` promotion shipped (top-level `doctor`, with `cluster doctor` kept as a hidden alias); whether `cluster info` stays under `cluster` or is also promoted is undecided.
+2. Terminology in the live copy (client / cluster / `<table>`) is pre-cleanup; the map uses the agreed target words (secure environment, etc.). The rename wave aligns the code later.
 
 Resolved since the first cut of this map: the status-aware home screen shipped (greeting + login + environment state on bare `tracebloc`/`tb`), and `resources set` shipped.

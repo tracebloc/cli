@@ -136,6 +136,7 @@ produces that code.
 | `4` | Cluster reachable but no tracebloc client found in the namespace — or its shared storage / dataset list is missing, so the target can't be confirmed | `data ingest`, `data list`, `data delete`, `cluster info`, `resources`, `resources set`, `client status --seal`, `open`, `outbound` | `exitNoWorkspace` |
 | `4` | The secure environment has no outbound gate yet, so it keeps no outbound record: it was installed before the gate. `tracebloc upgrade` updates it | `outbound` | `exitNoOutboundGate` |
 | `4` | The secure environment's data ingestor is too old for the task: it says it can't run the layout the CLI generates (for example object detection without a labels CSV, which needs ingestor v0.8.17 or newer). Checked before any data is copied. The ingestor updates with the secure environment's hourly auto-upgrade (or an administrator upgrading the client); `tracebloc upgrade` updates only the CLI. With `--image-digest`, pin a newer ingestor image or drop the flag | `data ingest` | `exitIngestorTooOld` |
+| `4` | The labels of the secure environment's data ingestor couldn't be read from the image registry, so the CLI can't tell whether it supports the task. Nothing was copied. Try again, and check this machine's connection to the image registry. With `--image-digest`, drop the flag to use the ingestor your secure environment runs | `data ingest` | `exitIngestorUnreadable` |
 | `5` | Auth: the ingestor SA token couldn't be obtained, or jobs-manager rejected it (401/403); for `open`, tracebloc refused this machine's client credential | `data ingest`, `cluster info`, `open` | `exitAuth` |
 | `5` | No dataset by that name on this client (nothing to delete) | `data delete` | `exitNoSuchDataset` |
 | `6` | Destination table already exists — re-run with `--overwrite` to replace it, or pick a different `--name` | `data ingest` | `exitTableExists` |
@@ -144,9 +145,9 @@ produces that code.
 | `7` | The cluster couldn't be queried for its datasets | `data list` | `exitQueryFailed` |
 | `7` | The outbound record couldn't be read: the outbound gate's record port didn't answer (its pod isn't running, or your kubeconfig may not port-forward to pods in the namespace), or the record holds a line this CLI can't read (update the CLI with `tracebloc upgrade`) | `outbound` | `exitRecordUnreadable` |
 | `8` | jobs-manager rejected the submitted run (a non-auth 4xx/5xx), or the port-forward to it couldn't be set up | `data ingest` | `exitSubmitFailed` |
-| `9` | The ingestion Job exited non-zero, completed with row-level failures the summary panel reports, or its outcome couldn't be determined / followed | `data ingest` | `exitIngestFailed` |
+| `9` | The ingestion Job exited non-zero, completed with row-level failures the summary panel reports, or the cluster refused to say how it did | `data ingest` | `exitIngestFailed` |
 | `10` | The offboard ran to the end but left something behind — the server-side revoke didn't complete, or a teardown step (Helm release, local cluster, local data, the macOS autostart agent, the macOS container node or Apple's container runtime, the Windows logon task or WSL distro, the CLI itself) is still there. The closing summary names which; finish those steps by hand | `delete` | `exitOffboardIncomplete` |
-| `11` | The CLI stopped following an ingest on its own: the run hadn't started within 5 minutes, or was still running after an hour (longer for a large dataset). It carries on in your secure environment; the last lines say how to check on it. `--detach`, or Ctrl-C while the CLI follows the run, exits `0` | `data ingest` | `exitAutoDetached` |
+| `11` | The CLI stopped following an ingest on its own: the run hadn't started within 5 minutes, was still running after an hour (longer for a large dataset), or your secure environment stopped saying how it goes. It carries on in your secure environment; `tracebloc data list` shows it as Waiting, Running or Failed. `--detach`, or Ctrl-C while the CLI follows the run, exits `0` | `data ingest` | `exitAutoDetached` |
 | `130` | You hit Ctrl-C while something was already running — the login wait, `client status --wait`, the seal check, or an installer re-run (128+SIGINT). Ctrl-C at a *question* is `0` instead: nothing had started | `login`, `client status --wait`, `client status --seal`, `upgrade`, `prepare-host` | `exitInterrupted` |
 
 ## Usage reporting
@@ -184,7 +185,7 @@ export TRACEBLOC_SKIP_TELEMETRY=1
 export DO_NOT_TRACK=1
 ```
 
-The older spelling still works, and is removed on 2026-12-31:
+The older spelling still works:
 
 ```bash
 export TRACEBLOC_NO_TELEMETRY=1

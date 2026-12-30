@@ -19,11 +19,11 @@ The public [`tracebloc/cli`](https://github.com/tracebloc/cli) repository is a *
 
 | Area | Commands |
 |---|---|
-| Your account | `login` (browser device flow), `logout`, `auth status` |
-| This machine's client | `client` (guided provisioning), `client status`, `resources` / `resources set` (compute share), `delete` (offboard) |
+| Your account | `login` (browser device flow), `logout`, `auth status`, `account` (choose the account this CLI works in), `open` (your dashboard in the browser) |
+| This machine's client | `client create` (guided provisioning), `client status`, `machine` / `machine set` (its name and provider), `resources` / `resources set` (compute share), `upgrade` (update the CLI and this machine's install), `prepare-host` (an administrator readies a shared Linux machine, once), `delete` (offboard) |
 | Other clients on your account | `client remove <environment-key>` (revoke a client whose machine is gone, or one on a cluster you administer from here such as EKS; its history stays on tracebloc) |
-| Datasets | `data ingest`, `data list`, `data delete`, `data validate` |
-| Environment | `cluster info`, `doctor` (✔/⚠/✖ health checks + remedies) |
+| Datasets | `data ingest`, `data list`, `data delete`, `data validate` (checks an ingest YAML) |
+| Environment | `cluster info`, `doctor` (✔/⚠/✖ health checks + remedies), `outbound` (the record of what left your secure environment) |
 | Meta | `version`, `completion`, and the status-aware home screen — run bare `tracebloc` (or its alias `tb`) |
 
 Shipped in v0.9.0, after the v0.8.0 cut: `resources` / `resources set`, the status-aware home screen, top-level `doctor` (v0.8.0 had it only as `cluster doctor`), and `semantic_segmentation` support. The full navigation map — every command, decision point, and exit path — lives in [`docs/cli-navigation.md`](docs/cli-navigation.md).
@@ -65,7 +65,7 @@ The protocol — the v1 schema + the POST endpoint — is the stable point. Ever
 
 > Installs the latest stable release. Pin a specific version with `--version vX.Y.Z` (`sh`) or `$env:TRACEBLOC_RELEASE_VERSION` (PowerShell), or [build from source](#building-from-source).
 >
-> Installer environment overrides: `TRACEBLOC_RELEASE_VERSION` (same as `--version`), `TRACEBLOC_INSTALL_PREFIX` (same as `--prefix`; the install directory) and, `sh` only, `TRACEBLOC_COSIGN_VERSION` (the cosign release bootstrapped to verify the signature when cosign is not installed). Both installers also read `TRACEBLOC_COSIGN`, the path of a cosign the tracebloc client installer has already downloaded; it is used only when its SHA-256 matches the pinned cosign build's published checksum, and downloaded otherwise. The older unprefixed `RELEASE_VERSION`, `COSIGN_VERSION` and `INSTALL_PREFIX` are no longer read, so an unrelated variable of the same name in your environment never pins the install.
+> Installer environment overrides: `TRACEBLOC_RELEASE_VERSION` (same as `--version`), `TRACEBLOC_INSTALL_PREFIX` (same as `--prefix`; the install directory) and, `sh` only, `TRACEBLOC_COSIGN_VERSION` (the cosign release bootstrapped to verify the signature when cosign is not installed) with `TRACEBLOC_COSIGN_SHA256` (that build's SHA-256, needed for any version but the default). Both installers also read `TRACEBLOC_COSIGN`, the path of a cosign the tracebloc client installer has already downloaded; it is used only when its SHA-256 is the pinned cosign build's, and downloaded otherwise. The older unprefixed `RELEASE_VERSION`, `COSIGN_VERSION` and `INSTALL_PREFIX` are no longer read, so an unrelated variable of the same name in your environment never pins the install.
 
 ```bash
 # Install — Linux / macOS
@@ -135,16 +135,16 @@ All v0.1 phases are merged:
 | 2 | Cluster discovery + ingestor SA token via TokenRequest | ✅ |
 | 3 | Stage data into the shared PVC via ephemeral Pod | ✅ |
 | 4 | Submit to jobs-manager + watch ingestor Job + summary | ✅ |
-| 5 | GitHub Releases + install.sh distribution (Homebrew tap dropped) | ✅ — [`v0.1.0`](https://github.com/tracebloc/cli/releases/tag/v0.1.0) released (stable, 8-platform) |
+| 5 | GitHub Releases + install.sh distribution (Homebrew tap dropped) | ✅ — [`v0.1.0`](https://github.com/tracebloc/cli/releases/tag/v0.1.0) released |
 
-Beyond the original phases, `data ingest` was widened from image-classification-only to all 16 task categories, and the test suite gained unit-coverage wins plus a kind-based integration harness for the real-I/O seams.
+Beyond the original phases, `data ingest` was widened from image-classification-only to every task category listed under [Status](#status), and the test suite gained unit-coverage wins plus a kind-based integration harness for the real-I/O seams.
 
 **v0.2–v0.3** added guided `data ingest`, `dataset list` / `dataset rm`, and home-screen polish. **v0.4–v0.5** added browser sign-in (`login` / `logout` / `auth status`), one-command client provisioning, `cluster doctor`, and the `dataset` → `data` rename. **v0.6–v0.8** hardened ingest end to end: namespace discovery, plain-language copy, flag renames, flexible file-or-folder input, tabular schema confirmation, and the five text tasks. **v0.9** added `resources` / `resources set`, the status-aware home screen, top-level `doctor`, and `semantic_segmentation`; the v0.10 line followed, and the [releases page](https://github.com/tracebloc/cli/releases) carries the changelog from there on. **Next:** cloud-source ingestion (S3/GCS/HTTPS) (planned). Found a bug in a released binary? [Open an issue](https://github.com/tracebloc/cli/issues); the roadmap itself is tracked privately.
 
 ## Related
 
 - [tracebloc/client](https://github.com/tracebloc/client) — the parent Helm chart this CLI submits to, and where the [`tracebloc/ingestor`](https://github.com/tracebloc/client/tree/main/ingestor) subchart lives.
-- The ingest JSON schema (`ingest.v1.json`) ships embedded in the binary — `tracebloc data validate <path>` checks a dataset against it locally, with no cluster in reach.
+- The ingest JSON schema (`ingest.v1.json`) ships embedded in the binary — `tracebloc data validate <path>` checks an ingest YAML against it locally, with no cluster in reach.
 
 ## License
 
