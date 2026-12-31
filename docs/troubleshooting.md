@@ -152,31 +152,90 @@ produces that code.
 
 ## Usage reporting
 
-The CLI records one outcome event per command so we can see failures like the
-ones on this page without waiting for someone to report them. It is a fixed,
-closed set of fields — there is no free-text field in the record at all:
+The CLI records how its commands end so we can see failures like the ones on
+this page without waiting for someone to report them. It keeps two kinds of
+record: one for each command, and a second one for each guided
+`tracebloc data ingest`. `--help` and `--version` record nothing. The tables
+below name every field a record can have, as it is sent. There is no free-text
+field, and a field with no value is left out.
 
-| Field | Example | Where it comes from |
+### On every record
+
+| Field | Example | What it is |
 |---|---|---|
-| command | `data ingest` | the command you ran, looked up in the CLI's own command list. A value that isn't one of those commands is reported as `unregistered` |
-| exit code | `4` | the table above |
-| error class | `no_secure_environment` | derived from that exit code, nothing else |
-| duration | `1520` ms | wall clock |
-| OS / architecture | `darwin` / `arm64` | compiled into the binary |
-| version | `0.10.9` | the release you're running |
+| `event.name` | `cli.command.failed` | what the record is about: one of the names in the two sections below |
+| `service.name` | `cli` | always `cli` |
+| `tracebloc.component` | `cli` | always `cli` |
+| `service.version` | `0.10.9` | the release you're running |
+| `service.instance.id` | `9f2c41d07ab35e68` | a random id, made fresh for each record |
+| `deployment.environment` | `prod` | which tracebloc platform the CLI talks to |
+| `os.type` | `darwin` | the operating system, compiled into the binary |
+| `host.arch` | `arm64` | the processor architecture, compiled into the binary |
 
-**What is never sent:** your arguments, any file or directory path, any dataset
-or file contents, your username, your hostname, your kubeconfig, your tokens.
-Not "filtered out" — the record has nowhere to put them. Each run gets a fresh
-random id, so runs are not linked to each other or to you.
+### One record for each command
 
-**Sent only if you said yes.** These events, and the installer's own record of
-each install run, which the CLI sends for it, leave your machine only when your
-tracebloc account answered yes to the usage-reporting question. With no, or no
-answer yet, nothing is sent, and the records waiting on your machine are
-deleted. The CLI reads your answer from your account at most once an hour, so a
-changed answer applies within the hour. `tracebloc auth status --plain` prints
-it as `usage_reporting=yes`, `no` or `unanswered`.
+Its name is `cli.command.succeeded`, `cli.command.failed` or
+`cli.command.cancelled` (you pressed Ctrl-C while something was running).
+
+| Field | Example | What it is |
+|---|---|---|
+| `tracebloc.cli.command` | `data ingest` | the command you ran, looked up in the CLI's own command list. A value that isn't one of those commands is reported as `unregistered` |
+| `tracebloc.cli.exit_code` | `4` | the exit code, from the table above |
+| `tracebloc.cli.duration_ms` | `1520` | how long the command took, in milliseconds |
+| `error.type` | `no_secure_environment` | only when the command failed: the kind of failure, derived from the exit code and nothing else |
+| `tracebloc.cli.error_kind` | `not_signed_in` | only on some failures: `not_signed_in`, `bad_env` (your saved login is for a platform this CLI doesn't know), `api_error` (tracebloc answered with an error or couldn't be reached) or `other` |
+
+### A second record for each guided ingest
+
+When `tracebloc data ingest` guides you through its questions, the CLI also
+records where people get stuck. The name is `cli.ingest_run.succeeded`,
+`cli.ingest_run.failed` or `cli.ingest_run.cancelled`.
+
+| Field | Example | What it is |
+|---|---|---|
+| `tracebloc.ingest.finding_ids` | `columns.too-long,other` | which of the CLI's checks found something in your files, by the check's own name and never by what it found. Only names made of lowercase letters, digits and hyphens, with at least one dot between them, are sent as they are. Every other name is sent as `other` |
+| `tracebloc.ingest.questions` | `5` | how many questions the CLI asked you, not what you answered |
+| `tracebloc.ingest.checks` | `2` | how many times the CLI checked your files |
+| `tracebloc.ingest.fix_loops` | `1` | how many times the CLI read your files again after the first time, for example after a fix |
+| `tracebloc.ingest.changes` | `0` | how many times you chose to change something at the summary |
+| `tracebloc.ingest.ended_at` | `summary` | the step the run ended on: `path`, `detect`, `ask`, `leave`, `check`, `connect`, `summary`, `pair`, `run` or `next` |
+| `error.type` | `check` | only when the run failed: the step that failed, or `flow` when it failed between two steps |
+
+### The installer's record
+
+The installer writes a record of its own for each install run, and the CLI
+sends it for the installer, unchanged. Its name is `install.run.succeeded`,
+`install.run.failed` or `install.run.cancelled`. It has the fields every record
+has, with `installer` as `service.name` and `install` as `tracebloc.component`,
+and these:
+
+| Field | Example | What it is |
+|---|---|---|
+| `tracebloc.install.phase` | `cluster` | the phase the install ended in: `bootstrap`, `preflight`, `prerequisites`, `cluster`, `register`, `helm`, `connect` or `unknown` |
+| `tracebloc.install.exit_code` | `1` | the installer's exit code |
+| `tracebloc.install.duration_ms` | `184000` | how long the install took, in milliseconds |
+| `tracebloc.install.phase_<phase>_ms` | `62000` | how long each phase took, in milliseconds: one field for each phase that ran |
+| `tracebloc.install.client_state` | `connected` | how your secure environment came up: `connected`, `starting`, `bad_creds`, `image_pull`, `image_pull_ca` or `crash` |
+| `tracebloc.install.cli_on_path` | `1` | whether a new terminal finds `tracebloc`: `1` for yes, `0` for no |
+| `error.type` | `cluster_create_failed` | only when the install failed: the kind of failure, from a fixed list |
+| `tracebloc.install.source` | `cluster.sh` | only when the install failed: the installer's own script it stopped in, without its folder |
+| `tracebloc.install.source_line` | `412` | only when the install failed: the line in that script |
+
+### What is never in a record
+
+Your arguments, any file or directory path, any dataset or file contents, any
+dataset, file or column name, your username, your hostname, your kubeconfig,
+your tokens. Nothing in a record links it to another record or to you. The CLI
+sends the records with your sign-in, as it does its other requests to tracebloc.
+
+### Sent only if you said yes
+
+These records leave your machine only when your tracebloc account answered yes
+to the usage-reporting question. With no, or no answer yet, nothing is sent, and
+the records waiting on your machine are deleted. The CLI reads your answer from
+your account at most once an hour, so a changed answer applies within the hour.
+`tracebloc auth status --plain` prints it as `usage_reporting=yes`, `no` or
+`unanswered`.
 
 Turn it off on this machine, whatever your answer, with either of:
 
