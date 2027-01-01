@@ -161,6 +161,10 @@ field, and a field with no value is left out.
 
 ### On every record
 
+The values are those of the CLI's own two kinds of record. The
+[installer's record](#the-installers-record) has the same fields, filled in by
+the installer.
+
 | Field | Example | What it is |
 |---|---|---|
 | `event.name` | `cli.command.failed` | what the record is about: one of the names in the two sections below |

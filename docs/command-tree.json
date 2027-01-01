@@ -1,5 +1,5 @@
 {
-  "//": "Every command, alias and flag the tracebloc binary accepts, generated from NewRootCmd by internal/cli/command_tree_test.go; never edited by hand. Regenerate: TRACEBLOC_UPDATE_GOLDEN=1 go test ./internal/cli/",
+  "//": "Every command, alias and flag the tracebloc binary accepts, and each value of a visible flag that takes a fixed set of words, generated from NewRootCmd by internal/cli/command_tree_test.go; never edited by hand. Regenerate: TRACEBLOC_UPDATE_GOLDEN=1 go test ./internal/cli/",
   "version": 1,
   "commands": [
     {
@@ -539,7 +539,12 @@
           "name": "--holdout-seed"
         },
         {
-          "name": "--holds"
+          "name": "--holds",
+          "values": [
+            "open_data",
+            "patient_data",
+            "synthetic_data"
+          ]
         },
         {
           "name": "--i-know-the-target"
@@ -551,7 +556,11 @@
           "name": "--image-digest"
         },
         {
-          "name": "--intent"
+          "name": "--intent",
+          "values": [
+            "test",
+            "train"
+          ]
         },
         {
           "name": "--kubeconfig"
@@ -560,7 +569,11 @@
           "name": "--label-column"
         },
         {
-          "name": "--label-policy"
+          "name": "--label-policy",
+          "values": [
+            "bucket",
+            "passthrough"
+          ]
         },
         {
           "name": "--language"
@@ -625,13 +638,39 @@
           "name": "--target-size"
         },
         {
-          "name": "--task"
+          "name": "--task",
+          "values": [
+            "causal_language_modeling",
+            "embeddings",
+            "image_classification",
+            "keypoint_detection",
+            "masked_language_modeling",
+            "multi_label_text_classification",
+            "object_detection",
+            "semantic_segmentation",
+            "sentence_pair_classification",
+            "seq2seq",
+            "tabular_classification",
+            "tabular_regression",
+            "text_classification",
+            "text_regression",
+            "time_series_classification",
+            "time_series_forecasting",
+            "time_to_event_prediction",
+            "token_classification"
+          ]
         },
         {
           "name": "--time-column"
         },
         {
-          "name": "--time-unit"
+          "name": "--time-unit",
+          "values": [
+            "days",
+            "months",
+            "weeks",
+            "years"
+          ]
         },
         {
           "name": "--unit"
