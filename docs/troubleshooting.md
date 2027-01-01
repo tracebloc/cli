@@ -197,7 +197,7 @@ records where people get stuck. The name is `cli.ingest_run.succeeded`,
 
 | Field | Example | What it is |
 |---|---|---|
-| `tracebloc.ingest.finding_ids` | `columns.too-long,other` | which of the CLI's checks found something in your files, by the check's own name and never by what it found. Only names made of lowercase letters, digits and hyphens, with at least one dot between them, are sent as they are. Every other name is sent as `other` |
+| `tracebloc.ingest.finding_ids` | `columns.too-long,other` | which of the CLI's checks found something in your files, by the check's own name and never by what it found. Only the names the CLI's checks are built with are sent as they are, such as `columns.too-long` or `floor.label_present`. Any other name is sent as `other`, as are the last names when the list grows too long |
 | `tracebloc.ingest.questions` | `5` | how many questions the CLI asked you, not what you answered |
 | `tracebloc.ingest.checks` | `2` | how many times the CLI checked your files |
 | `tracebloc.ingest.fix_loops` | `1` | how many times the CLI read your files again after the first time, for example after a fix |
