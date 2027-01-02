@@ -26,7 +26,10 @@ its own `--output-json`.
 
 1. **stdout carries exactly one JSON object per run — nothing else.**
    All human-facing output (banners, progress, hints) goes to stderr in
-   JSON mode. `… --json | jq .` always works.
+   JSON mode. `… --json | jq .` always works. For `data ingest` that
+   includes, before anything is copied, the line that says what leaves your
+   secure environment, on a `--dry-run` too. Keep stderr if you need a
+   record of it.
 2. **Exit codes are in lockstep and unchanged.** JSON mode never
    alters a command's documented exit codes; the JSON is additive.
    A non-zero exit comes with `status: "error"`, except for `data ingest`'s
